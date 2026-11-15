@@ -70,11 +70,11 @@ components.
 
 ## Linear MCP (Non-Negotiable)
 
-Use `mcp__plugin_linear_linear__<tool>` directly. The token is stored and valid across sessions — do not start a new auth flow.
+Use `mcp__linear__<tool>` directly. `linear` is a user-scope HTTP MCP server (`claude mcp get linear`, `https://mcp.linear.app/mcp`) that authenticates with the `LINEAR_API_KEY` environment variable (Windows user environment, set with `setx`), not OAuth. Claude Code reads the variable at launch, so a session started before it was set needs a fresh terminal.
 
-- **Never** use `mcp__claude_ai_Linear__authenticate` — wrong server, triggers unnecessary OAuth
+- **Never** use `mcp__plugin_linear_linear__*` or `mcp__claude_ai_Linear__*` — the old OAuth plugin and the claude.ai connector; they start a redundant OAuth flow
 - **Never** tell the user to run `/mcp` to authenticate Linear
-- If a Linear tool call fails, verify you are using the `mcp__plugin_linear_linear__` prefix before assuming the token is expired
+- If a `mcp__linear__` call fails with an auth error, first run `claude mcp get linear` — if status is not Connected, this is a transport/registration issue, not a key issue. If it is Connected, check that `LINEAR_API_KEY` is set (print its length, never its value). Only if it is missing or the key was rotated, tell the user to run `setx LINEAR_API_KEY "<new key>"` and restart Claude Code
 
 ## QA Gates (Non-Negotiable)
 
