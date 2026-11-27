@@ -70,11 +70,11 @@ components.
 
 ## Linear MCP (Non-Negotiable)
 
-Use `mcp__linear__<tool>` directly. `linear` is a user-scope HTTP MCP server (`claude mcp get linear`, `https://mcp.linear.app/mcp`) that authenticates with the `LINEAR_API_KEY` environment variable (Windows user environment, set with `setx`), not OAuth. Claude Code reads the variable at launch, so a session started before it was set needs a fresh terminal.
+Use `mcp__linear__<tool>` directly. `linear` is a user-scope HTTP MCP server (`claude mcp get linear`, `https://mcp.linear.app/mcp`) that authenticates with the `LINEAR_API_KEY` environment variable (a Windows user variable set with `setx`; on macOS/Linux, exported from `~/.config/strug/secrets.env`), not OAuth. Claude Code reads the variable at launch, so a session started before it was set needs a fresh terminal.
 
 - **Never** use `mcp__plugin_linear_linear__*` or `mcp__claude_ai_Linear__*` — the old OAuth plugin and the claude.ai connector; they start a redundant OAuth flow
 - **Never** tell the user to run `/mcp` to authenticate Linear
-- If a `mcp__linear__` call fails with an auth error, first run `claude mcp get linear` — if status is not Connected, this is a transport/registration issue, not a key issue. If it is Connected, check that `LINEAR_API_KEY` is set (print its length, never its value). Only if it is missing or the key was rotated, tell the user to run `setx LINEAR_API_KEY "<new key>"` and restart Claude Code
+- If a `mcp__linear__` call fails with an auth error, first run `claude mcp get linear` — if status is not Connected, this is a transport/registration issue, not a key issue. If it is Connected, check that `LINEAR_API_KEY` is set (print its length, never its value). Only if it is missing or the key was rotated, report that it is missing (Windows: set with `setx`; macOS/Linux: stored in `~/.config/strug/secrets.env`) and that Claude Code must be restarted once it is set — never ask for the key itself
 
 ## QA Gates (Non-Negotiable)
 
@@ -158,7 +158,7 @@ macOS has no working `ulimit -v`; one unbounded probe crashed a 48 GB machine on
 - Start probes whose cost grows with input (recursion, fan-out, generated data) tiny, and grow only while peak RSS stays small.
 - Run python, pytest, jest, vitest and test scripts (`npm test`, `node --test`) in the foreground. Never `nohup`, `&` or `run_in_background` them — a hook denies it.
 - Sub-agents: at most 3 running tests at once; no full suite from a review agent; `/code-review high` by default.
-- Never `gh pr create` or `gh pr merge` unless the user asked for that PR in this conversation.
+- Open a PR with `gh pr create` when the work you were assigned is finished and verified; do not wait to be told. A sub-agent dispatched by a controller commits and stops; the controller opens the PR. Never `gh pr merge` unless the user asked you to merge that PR in this conversation.
 
 Detail and the enforcement layers: `../strug-standards/standards/agent-experiment-safety.md`
 
